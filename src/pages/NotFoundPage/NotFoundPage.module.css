@@ -1,0 +1,8 @@
+.page {
+  width: min(100% - 40px, 1040px);
+  margin: 60px auto;
+}
+.page a {
+  color: #286655;
+  font-weight: 650;
+}

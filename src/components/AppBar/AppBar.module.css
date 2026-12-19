@@ -1,0 +1,15 @@
+.bar {
+  background: #fff;
+  border-bottom: 1px solid #d8e3dc;
+}
+.inner {
+  width: min(100% - 40px, 1040px);
+  min-height: 72px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 0;
+}

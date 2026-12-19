@@ -1,0 +1,20 @@
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.link {
+  color: #35594d;
+  padding: 10px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 650;
+}
+.active {
+  background: #e4efe7;
+  color: #174c3b;
+}
+.link:hover {
+  background: #eff5f0;
+}

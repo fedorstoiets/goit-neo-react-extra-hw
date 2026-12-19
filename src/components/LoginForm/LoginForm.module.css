@@ -1,0 +1,27 @@
+.form {
+  display: grid;
+  gap: 18px;
+}
+.submit {
+  border: 0;
+  border-radius: 8px;
+  padding: 13px 18px;
+  color: #fff;
+  background: #286655;
+  font-weight: 650;
+  cursor: pointer;
+}
+.submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.error {
+  margin: 0;
+  padding: 12px;
+  background: #fff5f3;
+  color: #903d34;
+  border: 1px solid #e3c6c1;
+  border-radius: 8px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}

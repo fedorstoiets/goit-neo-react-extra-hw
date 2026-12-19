@@ -1,0 +1,74 @@
+.page {
+  width: min(100% - 40px, 1040px);
+  margin: 0 auto;
+  padding: 56px 0 72px;
+}
+.hero {
+  border: 1px solid #d8e3dc;
+  border-radius: 20px;
+  background: #fff;
+  padding: clamp(24px, 6vw, 64px);
+}
+.hero h1 {
+  max-width: 620px;
+  font-size: clamp(36px, 6vw, 66px);
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+  margin: 0 0 18px;
+}
+.hero p {
+  max-width: 560px;
+  color: #526d63;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+.primary,
+.secondary {
+  padding: 13px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 650;
+}
+.primary {
+  background: #286655;
+  color: #fff;
+}
+.secondary {
+  border: 1px solid #bfcec5;
+  color: #286655;
+}
+.features {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.features div {
+  background: #fff;
+  border: 1px solid #d8e3dc;
+  border-radius: 14px;
+  padding: 22px;
+}
+.features h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+.features p {
+  margin: 0;
+  color: #526d63;
+  line-height: 1.5;
+}
+@media (max-width: 720px) {
+  .page {
+    padding: 30px 0 40px;
+  }
+  .features {
+    grid-template-columns: 1fr;
+  }
+}
