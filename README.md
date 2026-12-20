@@ -1,35 +1,63 @@
-# Phonebook — Private contacts
+# React Homework — Extra Practice: Working with Users
 
-Neoversity React extra homework: Working with users (Додаткова практика. Робота з користувачами).
+**Neoversity | React | Private Phonebook**
 
-This is the final extension of [Module 7](https://github.com/fedorstoiets/goit-neo-react-hw-module7), using the official [GoIT Connections API](https://connections-api.goit.global/docs/) instead of MockAPI. It supports registration, login, session restoration, and a private contact collection.
+This is the final extension of [Module 7](https://github.com/fedorstoiets/goit-neo-react-hw-module7). It replaces MockAPI with the official GoIT Connections API and introduces user registration, JWT authentication, session restoration and a private server-side contact collection.
 
-## Run locally
+## Submission links
 
-Use Node.js 22.12+ (or a compatible newer version) and npm.
+- [GitHub repository](https://github.com/fedorstoiets/goit-neo-react-extra-hw)
+- [Live application on Vercel](https://goit-neo-react-extra-hw-nu.vercel.app/)
+- [Download repository ZIP](https://github.com/fedorstoiets/goit-neo-react-extra-hw/archive/refs/heads/main.zip)
 
-```bash
-npm ci
-npm run dev
-```
+## Features
 
-Open the Vite URL shown in the terminal. The GoIT API is configured by default; no key, MockAPI account, or custom environment setup is required. Create your own application account from the Register page. Use fictional contacts for this educational project.
+- Register and sign in using an individual account.
+- Restore the authenticated session after a refresh, including direct visits to `/contacts`.
+- Access only the signed-in user's private collection.
+- Create, edit and delete contacts using the remote API.
+- Search by name (case-insensitive) or phone number (including normalized digits).
+- Confirm deletion and edit contacts in accessible modal dialogs.
+- Receive success notifications through React Hot Toast.
+- See validated forms, loading states, empty states and recoverable request errors.
+- Clear contacts, filters and session state on logout.
+- Navigate through responsive public, restricted and private pages.
 
-The optional `VITE_API_URL` setting in `.env.example` is only for an alternative development/test API.
+## Technology stack
 
-## Routes
+| Technology                    | Purpose                                                     |
+| ----------------------------- | ----------------------------------------------------------- |
+| React and Vite                | Component-based UI, hooks and build tooling                 |
+| Redux Toolkit and React Redux | Slices, asynchronous thunks, selectors and state management |
+| Redux Persist                 | Persist the JWT token only                                  |
+| React Router                  | Navigation, nested layout and route guards                  |
+| Axios                         | Authenticated HTTP requests                                 |
+| GoIT Connections API          | User sessions and private contact collection                |
+| Formik and Yup                | Form handling and validation                                |
+| React Hot Toast               | Operation success notifications                             |
+| CSS Modules                   | Responsive component and page styling                       |
+| ESLint and Prettier           | Code quality and consistent formatting                      |
+| Vitest and Testing Library    | Automated verification                                      |
+| GitHub Actions and Vercel     | Continuous integration and deployment                       |
 
-| Path        | Page             | Access                   |
-| ----------- | ---------------- | ------------------------ |
-| `/`         | HomePage         | Everyone                 |
-| `/register` | RegistrationPage | Signed-out users         |
-| `/login`    | LoginPage        | Signed-out users         |
-| `/contacts` | ContactsPage     | Authenticated users only |
-| `*`         | NotFoundPage     | Everyone                 |
+## Backend and API
 
-Layout renders AppBar, Navigation, AuthNav or UserMenu. PrivateRoute and RestrictedRoute enforce navigation rules. Pages are lazy-loaded with Suspense.
+The application uses the [GoIT Connections API](https://connections-api.goit.global/docs/) at `https://connections-api.goit.global/`. No MockAPI endpoint or API key is needed.
 
-## Redux structure
+| Redux operation | HTTP request         | Purpose                             |
+| --------------- | -------------------- | ----------------------------------- |
+| `register`      | POST /users/signup   | Create an account                   |
+| `login`         | POST /users/login    | Authenticate an existing user       |
+| `logout`        | POST /users/logout   | End the session                     |
+| `refreshUser`   | GET /users/current   | Restore the user from a saved token |
+| `fetchContacts` | GET /contacts        | Load the private collection         |
+| `addContact`    | POST /contacts       | Create a contact                    |
+| `updateContact` | PATCH /contacts/:id  | Edit a contact                      |
+| `deleteContact` | DELETE /contacts/:id | Remove a contact                    |
+
+The shared Axios client attaches the current JWT as a Bearer token for authenticated requests. Async operations use Redux Toolkit's `createAsyncThunk`, and their slices handle pending, fulfilled and rejected actions.
+
+## Redux architecture
 
 ```text
 src/redux/
@@ -48,21 +76,94 @@ src/redux/
   store.js
 ```
 
-- Auth: `register`, `login`, `logout`, `refreshUser` use Redux Toolkit's `createAsyncThunk`. Only the JWT token is persisted; Redux Persist's own metadata is also present. On startup, the token is verified via `GET /users/current` before a private page renders.
-- Contacts: Axios GET, POST, PATCH and DELETE requests attach the current JWT Bearer token to each request. Contacts and filters are never persisted. Contacts and the filter are cleared on logout; late responses from an earlier session are disregarded.
-- Filters: memoized `selectFilteredContacts` searches by name or phone number (including normalized digits).
-- The shared Axios client uses the official GoIT endpoint. If the session expires on an authenticated HTTP request, the app clears the local session and redirects protected routes. If logout cannot be confirmed by the server, the app still clears the local data.
+### Authentication
 
-The Redux DevTools integration is disabled to avoid recording authentication credentials from action arguments. Token storage in localStorage follows the coursework requirement; this is an educational app, not a production authentication system.
+The auth slice contains the required user name, email, token, login status and refresh status, with additional loading and error states for request feedback.
 
-## Forms and optional features
+- `auth/register`, `auth/login`, `auth/logout` and `auth/refresh` are the four required async action types.
+- Redux Persist saves only the token (alongside Redux Persist's internal metadata) to local storage.
+- On startup, App dispatches `refreshUser` and waits for the session check before displaying protected pages.
+- PrivateRoute redirects unauthenticated users to login, while RestrictedRoute redirects authenticated users away from registration and login.
+- An expired or invalid session clears local authentication and private data. If server logout cannot be confirmed, the app still clears local data.
 
-Formik and Yup validate registration, login, and contact forms. Every component and page has a matching CSS Module and default export.
+### Contacts and filters
 
-- Create, edit, search and delete private contacts.
-- Native accessible dialog for editing and confirming deletion, including Escape dismissal when not processing.
-- Success messages via React Hot Toast.
-- Responsive layout, loading indicators, error feedback, required route protection and direct-route refresh support.
+The contacts slice manages server-backed items, loading, errors and the active request ID. It resets contacts upon logout and session changes, and ignores stale responses from earlier sessions. The filters slice stores the search text; `selectFilteredContacts` uses `createSelector` to memoize search results.
+
+Contacts, filters and passwords are not persisted. Redux DevTools integration is disabled to avoid recording credentials in action arguments. JWT storage in localStorage follows the coursework requirement; this educational app is not intended as a production authentication system. Use fictional contact information.
+
+## Routes and layout
+
+| Path        | Page             | Access                   |
+| ----------- | ---------------- | ------------------------ |
+| `/`         | HomePage         | Everyone                 |
+| `/register` | RegistrationPage | Signed-out users         |
+| `/login`    | LoginPage        | Signed-out users         |
+| `/contacts` | ContactsPage     | Authenticated users only |
+| `*`         | NotFoundPage     | Everyone                 |
+
+Layout wraps all routes and renders AppBar with Navigation. Unauthenticated users see AuthNav; authenticated users see UserMenu and the logout action. Pages are lazy-loaded with Suspense.
+
+## Project structure
+
+```text
+src/
+  components/
+    App/
+    AppBar/
+    AuthField/
+    AuthNav/
+    Contact/
+    ContactDialog/
+    ContactList/
+    ContactsForm/
+    Layout/
+    LoginForm/
+    Navigation/
+    PrivateRoute/
+    RegistrationForm/
+    RestrictedRoute/
+    SearchBox/
+    UserMenu/
+  pages/
+    ContactsPage/
+    HomePage/
+    LoginPage/
+    NotFoundPage/
+    RegistrationPage/
+  redux/
+    auth/
+    contacts/
+    filters/
+    store.js
+  services/
+    api.js
+  index.css
+  main.jsx
+tests/
+  App.test.jsx
+  redux.test.js
+.github/workflows/ci.yml
+package.json
+package-lock.json
+vite.config.js
+vercel.json
+```
+
+All components and pages use individual folders, matching JSX/CSS Module files and default exports. Formik and Yup validate registration, login and contact forms. The contact dialog supports keyboard dismissal when requests are not processing.
+
+## Local development
+
+Use Node.js 22.12+ (or a compatible newer version) and npm.
+
+```bash
+git clone https://github.com/fedorstoiets/goit-neo-react-extra-hw.git
+cd goit-neo-react-extra-hw
+npm ci
+npm run dev
+```
+
+Open the Vite URL shown in the terminal. Create an individual application account from the Register page, using fictional contact details for testing. The official API is configured by default. The optional `VITE_API_URL` in `.env.example` is only for an alternative development/test API.
 
 ## Verification
 
@@ -73,8 +174,47 @@ npm test
 npm run build
 ```
 
-Tests use synthetic credentials and mocked API requests. They verify account isolation, login and registration, guards, session restoration, expired tokens, contact operations, request errors, and memoized selectors. Browser integration was tested with a local HTTP fixture; a separate live GoIT smoke test verified the API endpoints with a disposable fictional account, removed the test contact, and signed out.
+All four checks passed, including **24 automated tests**. Tests use synthetic credentials and mocked requests, covering registration and login, route guards, session restoration, session expiry, isolation across sessions, contact CRUD, request errors and memoized selectors. Earlier browser integration tests used a local HTTP fixture; a separate live GoIT API smoke test verified real API endpoints.
 
-## Vercel
+### Live production smoke test
 
-Import the repository using the Vite preset. The output directory is `dist`. The included SPA rewrite supports direct routes and refreshes. No environment variables are required for the default GoIT backend.
+Verified December 20, 2026 against the deployed Vercel application and the actual GoIT Connections API, using a newly registered fictional test account:
+
+| Test                                                 | Result                 |
+| ---------------------------------------------------- | ---------------------- |
+| Direct visit to private route as guest               | Redirected to login    |
+| Required-field registration and contact validation   | Passed                 |
+| Registration                                         | HTTP 201               |
+| Fetch new account's empty private collection         | HTTP 200               |
+| Add contact                                          | HTTP 201               |
+| Name and normalized-number search                    | Passed                 |
+| Edit contact                                         | HTTP 200               |
+| Restore session on direct route refresh              | HTTP 200               |
+| Restore edited contact from backend                  | Passed                 |
+| Restricted route when signed in                      | Redirected to contacts |
+| Logout and subsequent login                          | HTTP 200               |
+| Cancel delete and confirm delete                     | Passed                 |
+| Delete contact and verify absence after refresh      | HTTP 200               |
+| Final logout, token cleared, private route blocked   | Passed                 |
+| Browser console warnings, errors and failed requests | None                   |
+
+The fictional test contact was deleted and the test account signed out. No real contact details or account credentials are included in the repository. The test account itself was not deleted.
+
+## Vercel deployment
+
+Import the repository with the Vite framework preset. Use the root of the repository, `npm run build` and the `dist` output directory. No environment variables are necessary for the default API. The included `vercel.json` SPA rewrite supports direct navigation and refreshes on React Router routes.
+
+## Homework acceptance checklist
+
+- [x] Repository named `goit-neo-react-extra-hw`.
+- [x] GitHub source and Vercel production links.
+- [x] Vite project.
+- [x] Matching JSX and CSS Module files for each component.
+- [x] Matching JSX and CSS Module files for each page.
+- [x] Default exports.
+- [x] Clean and Prettier-formatted JavaScript.
+- [x] Redux Toolkit.
+- [x] CSS Modules.
+- [x] No browser console errors or warnings during the live production smoke test.
+
+All required authentication and routing features are implemented, including token persistence, session restoration and clearing contacts on logout. Optional enhancements include name/number search, modal confirmation, notifications and contact editing. Styling uses CSS Modules rather than the optional Material UI library.
