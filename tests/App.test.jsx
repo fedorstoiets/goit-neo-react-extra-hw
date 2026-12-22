@@ -85,7 +85,9 @@ function signIn() {
 describe('Phonebook routes and authenticated UI', () => {
   it('shows the public home with links to register and login', async () => {
     setup('/');
-    expect(await screen.findByRole('heading', { name: 'Keep your contacts close.' })).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { name: 'Vibhu - Keep your contacts close.' }),
+    ).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Register' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Contacts' })).toBeNull();
   });

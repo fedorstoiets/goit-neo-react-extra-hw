@@ -8,7 +8,7 @@ export default function HomePage() {
   return (
     <main className={css.page}>
       <section className={css.hero}>
-        <h1>Keep your contacts close.</h1>
+        <h1>Vibhu - Keep your contacts close.</h1>
         <p>
           Manage your personal phonebook in one convenient place. Add, search, update and organize
           contacts in your own account.
